@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>보수 찾기 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .score-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #f1f3f5;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-area {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        .main-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            background: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .ten-frame {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .circle {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .circle.filled {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .circle.empty {
+            background: white;
+            border: 2px solid #dee2e6;
+            color: #dee2e6;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .option-btn {
+            aspect-ratio: 1;
+            font-size: 24px;
+            font-weight: 700;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            background: white;
+            color: #343a40;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            border-color: #51cf66;
+            color: white;
+            animation: pulse 0.5s ease;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ff6b6b 0%, #fa5252 100%);
+            border-color: #ff6b6b;
+            color: white;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback.success {
+            color: #51cf66;
+        }
+
+        .feedback.error {
+            color: #ff6b6b;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(81, 207, 102, 0.3);
+        }
+
+        .btn-next:disabled {
+            background: #dee2e6;
+            color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        .btn-restart {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+
+        .btn-restart:hover {
+            background: white;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .tip {
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .celebration {
+            font-size: 32px;
+            animation: celebrate 0.6s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+        }
+
+        .final-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .animal-display {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: animalAppear 0.8s ease-in-out;
+        }
+
+        @keyframes animalAppear {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .animal-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 12px 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .final-score {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 16px 0;
+        }
+
+        .encouragement {
+            font-size: 15px;
+            margin-top: 16px;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        .score-info {
+            font-size: 14px;
+            opacity: 0.85;
+            margin: 8px 0;
+        }
+
+        /* 모바일 최적화 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .main-number {
+                font-size: 40px;
+                width: 60px;
+                height: 60px;
+            }
+
+            .circle {
+                font-size: 16px;
+            }
+
+            .option-btn {
+                font-size: 20px;
+            }
+
+            .animal-display {
+                font-size: 100px;
+            }
+
+            .animal-name {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 보수 찾기</h1>
+            <div class="score-badge">
+                <span id="current">1</span>/20 | <span id="score">0</span>점
+            </div>
+        </div>
+
+        <div class="mode-tabs">
+            <button class="tab-btn active" onclick="setMode('complement')">보수 찾기</button>
+            <button class="tab-btn" onclick="setMode('subtraction')">뺄셈 연습</button>
+        </div>
+
+        <div class="tip" id="tip">
+            💡 <strong>보수:</strong> 더해서 10이 되는 수 (예: 3+7=10)
+        </div>
+
+        <div class="game-area">
+            <div class="question-row">
+                <div class="question-text" id="question-text">보수는?</div>
+                <div class="main-number" id="main-number">?</div>
+            </div>
+
+            <div class="ten-frame" id="ten-frame"></div>
+            <div class="options-grid" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()" disabled>다음 문제 →</button>
+            <button class="btn btn-restart" onclick="resetGame()">🔄</button>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'complement';
+        let currentQuestion = 0; // 0부터 시작하도록 변경
+        let score = 0;
+        let currentNumber = 0;
+        let correctAnswer = 0;
+        let gameQuestions = [];
+        const TOTAL_QUESTIONS = 20;
+
+        // 점수별 동물 정보 (0점부터 200점까지)
+        const animalLevels = [
+            { minScore: 0, maxScore: 0, emoji: '🥚', name: '알', message: '아직 시작이에요! 알에서 깨어나려면 문제를 풀어보세요!' },
+            { minScore: 10, maxScore: 10, emoji: '🐛', name: '애벌레', message: '첫 걸음을 뗐어요! 애벌레처럼 천천히 나아가봐요.' },
+            { minScore: 20, maxScore: 20, emoji: '🐜', name: '개미', message: '열심히 하는 개미처럼 꾸준히 노력하고 있어요!' },
+            { minScore: 30, maxScore: 30, emoji: '🐌', name: '달팽이', message: '느려도 괜찮아요. 달팽이도 꾸준히 가면 목표에 도착해요!' },
+            { minScore: 40, maxScore: 40, emoji: '🐞', name: '무당벌레', message: '귀여운 무당벌레가 되었어요! 점점 더 잘하고 있어요.' },
+            { minScore: 50, maxScore: 50, emoji: '🦗', name: '메뚜기', message: '메뚜기처럼 점프! 반이나 왔어요!' },
+            { minScore: 60, maxScore: 60, emoji: '🐛', name: '큰 애벌레', message: '많이 자랐어요! 이제 곧 변신할 준비가 됐어요.' },
+            { minScore: 70, maxScore: 70, emoji: '🐣', name: '병아리', message: '귀여운 병아리가 태어났어요! 좋은 시작이에요!' },
+            { minScore: 80, maxScore: 80, emoji: '🐥', name: '노란 병아리', message: '밝은 병아리처럼 빛나고 있어요!' },
+            { minScore: 90, maxScore: 90, emoji: '🐤', name: '아기 새', message: '날 준비를 하고 있어요! 조금만 더!' },
+            { minScore: 100, maxScore: 100, emoji: '🐦', name: '참새', message: '반을 넘었어요! 참새처럼 가볍게 날아봐요!' },
+            { minScore: 110, maxScore: 110, emoji: '🐧', name: '펭귄', message: '귀여운 펭귄! 꾸준히 잘하고 있어요!' },
+            { minScore: 120, maxScore: 120, emoji: '🦆', name: '오리', message: '물오리처럼 잔잔하게 실력이 늘고 있어요!' },
+            { minScore: 130, maxScore: 130, emoji: '🦅', name: '독수리', message: '독수리의 눈빛! 집중력이 대단해요!' },
+            { minScore: 140, maxScore: 140, emoji: '🦉', name: '부엉이', message: '지혜로운 부엉이! 보수를 잘 이해했어요!' },
+            { minScore: 150, maxScore: 150, emoji: '🦜', name: '앵무새', message: '화려한 앵무새! 실력이 빛나고 있어요!' },
+            { minScore: 160, maxScore: 160, emoji: '🦚', name: '공작', message: '아름다운 공작! 정말 멋져요!' },
+            { minScore: 170, maxScore: 170, emoji: '🦢', name: '백조', message: '우아한 백조! 거의 완벽에 가까워요!' },
+            { minScore: 180, maxScore: 180, emoji: '🦋', name: '나비', message: '아름다운 나비로 변신! 정말 훌륭해요!' },
+            { minScore: 190, maxScore: 190, emoji: '🐉', name: '드래곤', message: '전설의 드래곤! 대단한 실력이에요!' },
+            { minScore: 200, maxScore: 200, emoji: '🦄', name: '유니콘', message: '환상의 유니콘! 완벽한 점수에요! 최고예요!' }
+        ];
+
+        function getAnimalByScore(score) {
+            // 정확한 점수에 맞는 동물 찾기
+            const animal = animalLevels.find(level => score >= level.minScore && score <= level.maxScore);
+            if (animal) return animal;
+            
+            // 정확히 일치하지 않으면 가장 가까운 아래 동물
+            for (let i = animalLevels.length - 1; i >= 0; i--) {
+                if (score >= animalLevels[i].minScore) {
+                    return animalLevels[i];
+                }
+            }
+            
+            return animalLevels[0]; // 기본값: 알
+        }
+
+        function initGame() {
+            currentQuestion = 0; // 0부터 시작
+            score = 0;
+            gameQuestions = generateQuestions();
+            updateScore();
+            showQuestion(); // nextQuestion 대신 showQuestion 호출
+        }
+
+        function generateQuestions() {
+            const questions = [];
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                questions.push(numbers[Math.floor(Math.random() * numbers.length)]);
+            }
+            return questions;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            updateTip();
+            resetGame();
+        }
+
+        function updateTip() {
+            const tip = document.getElementById('tip');
+            if (currentMode === 'complement') {
+                tip.innerHTML = '💡 <strong>보수:</strong> 더해서 10이 되는 수 (예: 3+7=10)';
+            } else {
+                tip.innerHTML = '💡 <strong>뺄셈:</strong> 10에서 빼기 (예: 10-3=7)';
+            }
+        }
+
+        function drawTenFrame(number) {
+            const tenFrame = document.getElementById('ten-frame');
+            tenFrame.innerHTML = '';
+            
+            for (let i = 0; i < 10; i++) {
+                const circle = document.createElement('div');
+                circle.className = 'circle';
+                
+                if (i < number) {
+                    circle.classList.add('filled');
+                    circle.textContent = '●';
+                } else {
+                    circle.classList.add('empty');
+                    circle.textContent = '○';
+                }
+                
+                tenFrame.appendChild(circle);
+            }
+        }
+
+        function generateOptions(correctAnswer) {
+            const options = [correctAnswer];
+            while (options.length < 4) {
+                const wrongAnswer = Math.floor(Math.random() * 10);
+                if (!options.includes(wrongAnswer)) {
+                    options.push(wrongAnswer);
+                }
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function displayOptions(options) {
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedAnswer, button) {
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => btn.onclick = null);
+            
+            const feedback = document.getElementById('feedback');
+            
+            if (selectedAnswer === correctAnswer) {
+                button.classList.add('correct');
+                feedback.className = 'feedback success';
+                feedback.innerHTML = '<div class="celebration">🎉 정답!</div>';
+                score += 10;
+            } else {
+                button.classList.add('wrong');
+                allButtons.forEach(btn => {
+                    if (parseInt(btn.textContent) === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `답: ${correctAnswer}`;
+            }
+            
+            updateScore();
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        // 문제 표시 함수 (새로 추가)
+        function showQuestion() {
+            if (currentQuestion >= TOTAL_QUESTIONS) {
+                endGame();
+                return;
+            }
+            
+            currentNumber = gameQuestions[currentQuestion];
+            correctAnswer = 10 - currentNumber;
+            
+            if (currentMode === 'complement') {
+                document.getElementById('question-text').textContent = `${currentNumber}의 보수는?`;
+            } else {
+                document.getElementById('question-text').textContent = `10 - ${currentNumber} = ?`;
+            }
+            
+            document.getElementById('main-number').textContent = currentNumber;
+            drawTenFrame(currentNumber);
+            
+            const options = generateOptions(correctAnswer);
+            displayOptions(options);
+            
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').disabled = true;
+            
+            updateScore();
+        }
+
+        // nextQuestion 함수 수정
+        function nextQuestion() {
+            currentQuestion++; // 문제 번호 증가
+            showQuestion(); // 문제 표시
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('current').textContent = currentQuestion + 1; // 표시는 1부터
+        }
+
+        function endGame() {
+            const gameArea = document.querySelector('.game-area');
+            const correctCount = score / 10;
+            const animal = getAnimalByScore(score);
+            
+            gameArea.innerHTML = `
+                <div class="final-result">
+                    <div class="animal-display">${animal.emoji}</div>
+                    <div class="animal-name">당신은 "${animal.name}"!</div>
+                    <div class="final-score">${score}점</div>
+                    <div class="score-info">${TOTAL_QUESTIONS}문제 중 ${correctCount}문제 정답!</div>
+                    <div class="encouragement">${animal.message}</div>
+                </div>
+            `;
+            
+            document.getElementById('next-btn').textContent = '게임 끝';
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        function resetGame() {
+            const gameArea = document.querySelector('.game-area');
+            gameArea.innerHTML = `
+                <div class="question-row">
+                    <div class="question-text" id="question-text">보수는?</div>
+                    <div class="main-number" id="main-number">?</div>
+                </div>
+                <div class="ten-frame" id="ten-frame"></div>
+                <div class="options-grid" id="options"></div>
+                <div class="feedback" id="feedback"></div>
+            `;
+            
+            document.getElementById('next-btn').textContent = '다음 문제 →';
+            initGame();
+        }
+
+        updateTip();
+        initGame();
+    </script>
+</body>
+</html>
